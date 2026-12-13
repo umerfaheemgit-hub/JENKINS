@@ -3,386 +3,271 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#070709">
-  <title>Dark Season — The Last Signal</title>
+  <meta name="theme-color" content="#07090c">
+  <meta name="description" content="Gotham City confidential: the Batman case file.">
+  <title>BATMAN — Gotham City Case File</title>
   <style>
-    :root {
-      --red: #f02b36;
-      --red-dim: #8e101a;
-      --paper: #e7e1dc;
-      --muted: #8c8586;
-      --black: #070709;
+    :root { color-scheme: dark; --night:#07090c; --panel:#13181e; --paper:#edf0ef; --muted:#9aa3a9; --amber:#d7b35d; --line:rgba(220,229,233,.15); }
+    * { box-sizing:border-box; }
+    html,body { width:100%; height:100%; margin:0; overflow:hidden; background:var(--night); color:var(--paper); font-family:Arial,Helvetica,sans-serif; }
+    body { user-select:none; }
+    #rain { position:fixed; inset:0; z-index:0; width:100%; height:100%; pointer-events:none; opacity:.23; }
+    .app { position:relative; z-index:1; display:grid; grid-template-rows:68px minmax(0,1fr) 70px; width:100%; height:100dvh; padding:0 clamp(18px,4vw,58px); }
+    .topbar,.controls { display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
+    .controls { border-top:1px solid var(--line); border-bottom:0; }
+    .brand,.eyebrow,.hud,.button,.counter,.slide-label { font-family:"Courier New",monospace; text-transform:uppercase; }
+    .brand { color:var(--paper); font-size:.68rem; letter-spacing:.2em; }
+    .brand b { color:var(--amber); font-weight:400; }
+    .status { display:flex; align-items:center; gap:9px; color:var(--amber); font: .62rem "Courier New",monospace; letter-spacing:.16em; text-transform:uppercase; }
+    .status-dot { width:6px; height:6px; background:var(--amber); border-radius:50%; box-shadow:0 0 12px var(--amber); animation:blink 1.5s infinite; }
+    .deck { position:relative; min-height:0; overflow:hidden; perspective:1200px; }
+    .slide { position:absolute; inset:0; display:grid; align-content:center; justify-items:center; padding:clamp(14px,3vh,34px) 0; opacity:0; visibility:hidden; transform:translateX(6vw) rotateY(-3deg) scale(.985); transition:opacity .55s ease,transform .7s cubic-bezier(.2,.8,.2,1),visibility .7s; }
+    .slide.active { opacity:1; visibility:visible; transform:none; }
+    .slide.exit-left { opacity:0; visibility:hidden; transform:translateX(-6vw) rotateY(3deg) scale(.985); }
+    .slide.exit-right { opacity:0; visibility:hidden; transform:translateX(6vw) rotateY(-3deg) scale(.985); }
+    .slide.enter-left { opacity:0; transform:translateX(-6vw) rotateY(3deg) scale(.985); }
+    .slide.enter-right { opacity:0; transform:translateX(6vw) rotateY(-3deg) scale(.985); }
+    .cover { text-align:center; background:radial-gradient(ellipse at 50% 52%,rgba(159,123,52,.1),transparent 38%),radial-gradient(ellipse at 50% 0,rgba(80,99,111,.12),transparent 45%); }
+    .cover::before { content:""; position:absolute; width:min(60vw,520px); aspect-ratio:1; border:1px solid rgba(215,179,93,.13); border-radius:50%; box-shadow:0 0 0 24px rgba(215,179,93,.025),0 0 0 58px rgba(215,179,93,.018); animation:signal-pulse 5s ease-in-out infinite; pointer-events:none; }
+    .cover-content { position:relative; z-index:1; }
+    .eyebrow { color:var(--amber); font-size:.65rem; letter-spacing:.3em; }
+    h1 { margin:24px 0 9px; color:#edf0ef; font:900 clamp(5rem,17vw,13rem)/.78 Impact,"Arial Black",sans-serif; letter-spacing:-.045em; text-shadow:0 8px 0 rgba(0,0,0,.5),0 0 44px rgba(215,179,93,.12); animation:title-arrive .9s both; }
+    .cover-sub { color:#aab0b3; font: .72rem "Courier New",monospace; letter-spacing:.38em; text-transform:uppercase; }
+    .cover-rule { width:min(470px,76vw); height:1px; margin:28px auto 0; background:linear-gradient(90deg,transparent,var(--amber),transparent); box-shadow:0 0 14px rgba(215,179,93,.4); }
+    .button { display:inline-flex; align-items:center; justify-content:center; gap:12px; min-height:42px; padding:10px 16px; border:1px solid rgba(215,179,93,.55); background:rgba(215,179,93,.08); color:var(--paper); font-size:.61rem; letter-spacing:.14em; cursor:pointer; transition:.22s; }
+    .button:hover:not(:disabled) { color:#111; background:var(--amber); box-shadow:0 0 22px rgba(215,179,93,.25); transform:translateY(-2px); }
+    .button:disabled { opacity:.35; cursor:default; }
+    .enter { margin-top:36px; padding:13px 22px; animation:button-glow 2.6s infinite; }
+    .profile-layout { display:grid; grid-template-columns:minmax(250px,.84fr) 1.16fr; align-items:center; gap:clamp(28px,7vw,100px); width:min(1000px,95%); }
+    .portrait-wrap { position:relative; width:min(100%,350px); justify-self:center; aspect-ratio:4/5; border:1px solid rgba(215,179,93,.27); background:#090b0e; box-shadow:0 28px 90px rgba(0,0,0,.62),0 0 50px rgba(215,179,93,.08); animation:float 6s ease-in-out infinite; }
+    .portrait-wrap::after { content:""; position:absolute; inset:45% 0 0; background:linear-gradient(transparent,rgba(5,7,9,.85)); }
+    .portrait-wrap img { width:100%; height:100%; display:block; object-fit:cover; object-position:center 20%; filter:contrast(1.08) saturate(.65); }
+    .portrait-code { position:absolute; z-index:2; left:14px; bottom:13px; color:var(--amber); font: .58rem "Courier New",monospace; letter-spacing:.17em; }
+    .profile-copy { max-width:570px; }
+    h2 { margin:14px 0 22px; font-size:clamp(2.6rem,6vw,5rem); line-height:.98; font-weight:500; letter-spacing:-.06em; }
+    h2 span { color:var(--amber); }
+    .profile-lines { display:grid; gap:12px; color:#bdc2c3; font-size:clamp(.92rem,1.4vw,1.05rem); }
+    .reveal-line { opacity:0; transform:translateY(14px); }
+    .active .reveal-line { animation:line-in .55s cubic-bezier(.2,.8,.2,1) forwards; }
+    .active .reveal-line:nth-child(1) { animation-delay:.16s; }
+    .active .reveal-line:nth-child(2) { animation-delay:.37s; }
+    .active .reveal-line:nth-child(3) { animation-delay:.58s; }
+    .active .reveal-line:nth-child(4) { animation-delay:.79s; }
+    .active .reveal-line:nth-child(5) { animation-delay:1s; }
+    .profile-lines strong { color:var(--paper); font-weight:600; }
+    .profile-lines em { color:var(--amber); font-style:normal; }
+    .content-slide { width:min(1020px,95%); }
+    .content-head { margin-bottom:26px; }
+    .content-head h2 { margin-bottom:8px; }
+    .content-head p { max-width:640px; color:var(--muted); }
+    .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+    .card { min-height:180px; padding:20px; border:1px solid var(--line); background:linear-gradient(145deg,rgba(24,30,36,.9),rgba(8,10,13,.88)); transition:.25s; }
+    .card:hover { transform:translateY(-5px); border-color:rgba(215,179,93,.55); box-shadow:0 16px 36px rgba(0,0,0,.28); }
+    .card small { color:var(--amber); font: .59rem "Courier New",monospace; letter-spacing:.18em; }
+    .card h3 { margin:22px 0 7px; font-size:1.22rem; font-weight:500; }
+    .card p { margin:0; color:var(--muted); font-size:.9rem; }
+    .quote { width:min(850px,92%); padding:clamp(24px,5vw,52px); border-left:2px solid var(--amber); background:linear-gradient(100deg,rgba(215,179,93,.075),transparent); }
+    .quote blockquote { margin:0; font-size:clamp(1.8rem,5vw,4rem); line-height:1.08; letter-spacing:-.04em; }
+    .quote p { margin:20px 0 0; color:var(--muted); font: .65rem "Courier New",monospace; letter-spacing:.19em; text-transform:uppercase; }
+    .controls { gap:18px; }
+    .nav-side { display:flex; align-items:center; gap:10px; }
+    .counter { color:var(--muted); font-size:.62rem; letter-spacing:.16em; }
+    .progress { display:flex; gap:7px; align-items:center; }
+    .progress button { width:20px; height:3px; border:0; padding:0; background:#3b4145; cursor:pointer; transition:.25s; }
+    .progress button.active { width:34px; background:var(--amber); box-shadow:0 0 10px rgba(215,179,93,.36); }
+    .hint { color:#777f83; font: .58rem "Courier New",monospace; letter-spacing:.08em; }
+    @keyframes blink { 50% { opacity:.32; } }
+    @keyframes title-arrive { from { opacity:0; transform:translateY(16px); filter:blur(5px); } to { opacity:1; transform:none; filter:none; } }
+    @keyframes button-glow { 50% { box-shadow:0 0 22px rgba(215,179,93,.2); } }
+    @keyframes signal-pulse { 50% { transform:scale(1.04); opacity:.65; } }
+    @keyframes float { 0%,100% { transform:translateY(0) rotate(-.4deg); } 50% { transform:translateY(-11px) rotate(.4deg); } }
+    @keyframes line-in { to { opacity:1; transform:none; } }
+    @media (max-width:760px) {
+      .app { grid-template-rows:56px minmax(0,1fr) 62px; padding:0 16px; }
+      .status,.hint { display:none; }
+      .profile-layout { grid-template-columns:.72fr 1fr; gap:18px; width:100%; }
+      .portrait-wrap { width:100%; }
+      h2 { font-size:clamp(2.2rem,8vw,3.5rem); }
+      .profile-lines { gap:8px; font-size:.82rem; }
+      .cards { grid-template-columns:1fr; gap:9px; }
+      .card { min-height:0; padding:13px 16px; }
+      .card h3 { margin:9px 0 3px; }
+      .card p { font-size:.8rem; }
+      .content-head { margin-bottom:16px; }
     }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      color: var(--paper);
-      background: var(--black);
-      font-family: Georgia, "Times New Roman", serif;
+    @media (max-width:500px) {
+      .brand { font-size:.56rem; letter-spacing:.12em; }
+      .profile-layout { grid-template-columns:1fr; gap:12px; align-content:center; }
+      .portrait-wrap { width:auto; height:min(35vh,270px); aspect-ratio:4/5; }
+      .profile-copy { width:100%; }
+      .profile-copy h2 { margin:8px 0 12px; }
+      .profile-lines { gap:5px; font-size:.76rem; }
+      .profile-lines .reveal-line:nth-child(n+5) { display:none; }
+      .content-slide { width:100%; }
+      .content-head h2 { font-size:2.4rem; }
+      .progress button { width:13px; }
+      .progress button.active { width:25px; }
+      .controls .button { padding:8px 10px; font-size:.54rem; }
+      .counter { font-size:.54rem; }
     }
-
-    canvas {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      width: 100%;
-      height: 100%;
-      opacity: .48;
-      pointer-events: none;
-    }
-
-    .intro, .site { position: relative; z-index: 1; }
-
-    .intro {
-      min-height: 100svh;
-      display: grid;
-      place-items: center;
-      text-align: center;
-      background:
-        radial-gradient(ellipse at center, rgba(70, 0, 5, .20), transparent 55%),
-        rgba(4, 4, 6, .50);
-      transition: opacity .8s ease, visibility .8s ease;
-    }
-
-    .intro-inner { width: min(850px, 90vw); }
-    .eyebrow, .nav, .caption, .button, .card-label {
-      font-family: "Courier New", monospace;
-      text-transform: uppercase;
-      letter-spacing: .22em;
-    }
-
-    .eyebrow {
-      color: #aaa0a0;
-      font-size: .78rem;
-      margin-bottom: 30px;
-      animation: fade-in 2s ease both;
-    }
-
-    .title {
-      position: relative;
-      display: inline-block;
-      margin: 0;
-      color: #170608;
-      font-size: clamp(4rem, 15vw, 10rem);
-      line-height: .78;
-      letter-spacing: -.08em;
-      -webkit-text-stroke: 1.5px var(--red);
-      text-shadow: 0 0 14px rgba(240, 43, 54, .55),
-                   0 0 45px rgba(240, 43, 54, .24);
-      animation: flicker 5s infinite;
-    }
-
-    .title span { display: block; }
-    .neon-line {
-      height: 3px;
-      margin: 28px auto;
-      max-width: 740px;
-      background: var(--red);
-      box-shadow: 0 0 10px var(--red), 0 0 28px rgba(240,43,54,.7);
-    }
-
-    .caption { color: #756c6c; font-size: .72rem; letter-spacing: .5em; }
-    .button {
-      display: inline-block;
-      margin-top: 34px;
-      padding: 17px 30px;
-      border: 1px solid var(--red);
-      color: var(--red);
-      background: rgba(10, 0, 2, .72);
-      font-size: .8rem;
-      text-decoration: none;
-      box-shadow: 0 0 18px rgba(240,43,54,.25), inset 0 0 14px rgba(240,43,54,.08);
-      transition: .25s ease;
-    }
-
-    .button:hover {
-      color: white;
-      background: var(--red-dim);
-      box-shadow: 0 0 30px rgba(240,43,54,.65);
-      transform: translateY(-2px);
-    }
-
-    .site {
-      min-height: 100vh;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 1s ease;
-    }
-
-    body.entered .intro { opacity: 0; visibility: hidden; }
-    body.entered .site { opacity: 1; visibility: visible; }
-
-    .wrap { width: min(1120px, 88vw); margin: auto; }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      min-height: 76px;
-      border-bottom: 1px solid rgba(255,255,255,.09);
-    }
-
-    .mark { color: var(--red); font-size: 1.2rem; text-decoration: none; }
-    .nav { display: flex; gap: 28px; font-size: .68rem; }
-    .nav a { color: #a69c9d; text-decoration: none; }
-    .nav a:hover { color: var(--red); }
-
-    .hero {
-      min-height: 72vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 70px 0;
-    }
-
-    .hero h2 {
-      max-width: 850px;
-      margin: 14px 0;
-      color: var(--red);
-      font-size: clamp(3.2rem, 9vw, 7rem);
-      line-height: .92;
-      letter-spacing: -.055em;
-      text-shadow: 0 0 25px rgba(240,43,54,.22);
-    }
-
-    .hero p {
-      max-width: 570px;
-      color: #b2a9a9;
-      font-size: 1.1rem;
-      line-height: 1.8;
-    }
-
-    section { padding: 60px 0 90px; }
-    .section-kicker {
-      color: var(--red);
-      font: .72rem "Courier New", monospace;
-      letter-spacing: .28em;
-      text-transform: uppercase;
-    }
-
-    h3 { margin: 12px 0 28px; font-size: clamp(2rem, 5vw, 3.5rem); }
-    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .card {
-      min-height: 220px;
-      padding: 25px;
-      border: 1px solid rgba(240,43,54,.25);
-      background: linear-gradient(145deg, rgba(25,13,16,.92), rgba(8,8,10,.88));
-      transition: transform .25s, border-color .25s, box-shadow .25s;
-    }
-
-    .card:hover {
-      transform: translateY(-5px);
-      border-color: var(--red);
-      box-shadow: 0 12px 40px rgba(240,43,54,.12);
-    }
-
-    .card-label { color: var(--red); font-size: .68rem; }
-    .card h4 { margin: 22px 0 8px; font-size: 1.45rem; }
-    .card p { color: var(--muted); line-height: 1.7; }
-
-    .signal {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-top: 34px;
-      color: #aaa;
-      font: .72rem "Courier New", monospace;
-      letter-spacing: .15em;
-      text-transform: uppercase;
-    }
-
-    .pulse {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--red);
-      box-shadow: 0 0 14px var(--red);
-      animation: pulse 1.5s infinite;
-    }
-
-    footer {
-      padding: 25px 0 36px;
-      border-top: 1px solid rgba(255,255,255,.09);
-      color: #756e6e;
-      font: .68rem "Courier New", monospace;
-      letter-spacing: .13em;
-      text-transform: uppercase;
-    }
-
-    @keyframes pulse {
-      50% { opacity: .35; box-shadow: 0 0 3px var(--red); }
-    }
-
-    @keyframes flicker {
-      0%, 18%, 22%, 60%, 64%, 100% { opacity: 1; }
-      20%, 62% { opacity: .72; }
-    }
-
-    @keyframes fade-in {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @media (max-width: 700px) {
-      .nav { gap: 12px; font-size: .55rem; letter-spacing: .1em; }
-      .cards { grid-template-columns: 1fr; }
-      .hero { min-height: 64vh; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        scroll-behavior: auto !important;
-        transition-duration: .01ms !important;
-      }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
     }
   </style>
 </head>
 <body>
-  <canvas id="network" aria-hidden="true"></canvas>
-
-  <section class="intro" id="intro">
-    <div class="intro-inner">
-      <div class="eyebrow">The beginning of the end</div>
-      <div class="neon-line"></div>
-      <h1 class="title"><span>DARK</span><span>SEASON</span></h1>
-      <div class="neon-line"></div>
-      <p class="caption">One last transmission · A story in the static</p>
-      <button class="button" id="enter">Enter the season</button>
-    </div>
-  </section>
-
-  <main class="site" id="story">
-    <div class="wrap">
-      <header>
-        <a class="mark" href="#top" aria-label="Dark Season home">D/S</a>
-        <nav class="nav">
-          <a href="#survivors">Survivors</a>
-          <a href="#signal">The signal</a>
-          <a href="#end">The final hour</a>
-        </nav>
-      </header>
-
-      <div class="hero" id="top">
-        <div class="section-kicker">Transmission 001 · Hawkins, 02:17 AM</div>
-        <h2>The night<br>is listening.</h2>
-        <p>
-          The power is gone. The radios are alive. Somewhere beneath the silence,
-          a signal is calling the last people still willing to answer.
-        </p>
-        <div class="signal"><span class="pulse"></span> Signal detected · source unknown</div>
-      </div>
-
-      <section id="survivors">
-        <div class="section-kicker">Those who remain</div>
-        <h3>The final stand</h3>
-        <div class="cards">
-          <article class="card">
-            <div class="card-label">01 · The signal keeper</div>
-            <h4>Mara Voss</h4>
-            <p>She can hear the broadcast beneath the static. It knows her name.</p>
-          </article>
-          <article class="card">
-            <div class="card-label">02 · The last transmitter</div>
-            <h4>Elias Rook</h4>
-            <p>One tower. One chance to send a warning before the lights go out.</p>
-          </article>
-          <article class="card">
-            <div class="card-label">03 · The cartographer</div>
-            <h4>June Calder</h4>
-            <p>Every road loops back to the town. She is searching for the one that doesn’t.</p>
-          </article>
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">GOTHAM <b>/ CONFIDENTIAL</b></div>
+      <div class="status"><i class="status-dot"></i> Night watch active</div>
+    </header>
+    <main class="deck" id="deck" aria-live="polite">
+      <section class="slide cover active" aria-label="Opening page">
+        <div class="cover-content">
+          <div class="eyebrow">Gotham City · Night watch · File 001</div>
+          <h1>BATMAN</h1>
+          <div class="cover-sub">The Dark Knight · Gotham's last shadow</div>
+          <div class="cover-rule"></div>
+          <button class="button enter" data-next>Enter the night <span>→</span></button>
         </div>
       </section>
-
-      <section id="signal">
-        <div class="section-kicker">The other side</div>
-        <h3>Nothing stays buried.</h3>
-        <p class="hero p">
-          The transmission repeats every thirteen minutes. Each time it returns,
-          something in the dark gets closer. Keep the signal alive. Find the source.
-          Get everyone home.
-        </p>
+      <section class="slide" aria-label="Batman profile">
+        <div class="profile-layout">
+          <figure class="portrait-wrap">
+            <img src="batman.png" alt="Batman in a dark armored suit, standing watch over Gotham">
+            <figcaption class="portrait-code">SUBJECT 001 · GOTHAM CITY</figcaption>
+          </figure>
+          <div class="profile-copy">
+            <div class="eyebrow">Wayne Enterprises · Restricted file</div>
+            <h2>Bruce Wayne.<br><span>The Batman.</span></h2>
+            <div class="profile-lines">
+              <div class="reveal-line"><strong>Known as:</strong> The Dark Knight</div>
+              <div class="reveal-line"><strong>Territory:</strong> Gotham City</div>
+              <div class="reveal-line"><strong>Specialty:</strong> Detective work, strategy, stealth</div>
+              <div class="reveal-line"><strong>Operating hours:</strong> After dark</div>
+              <div class="reveal-line"><strong>Mission:</strong> Protect the people. Make the city believe.</div>
+            </div>
+          </div>
+        </div>
       </section>
-
-      <section id="end">
-        <div class="section-kicker">Final transmission</div>
-        <h3>If you hear it,<br>don’t answer alone.</h3>
-        <a class="button" href="#top">Return to the signal ↑</a>
+      <section class="slide" aria-label="Batman capabilities">
+        <div class="content-slide">
+          <div class="content-head">
+            <div class="eyebrow">Field report · Capabilities</div>
+            <h2>Prepared for the impossible.</h2>
+            <p>Gotham's protector wins through patience, preparation, and knowing when to disappear into the dark.</p>
+          </div>
+          <div class="cards">
+            <article class="card"><small>01 / DETECTIVE</small><h3>Find the pattern</h3><p>Read the scene. Follow the details others miss.</p></article>
+            <article class="card"><small>02 / STRATEGIST</small><h3>Always prepared</h3><p>Plan for every angle. Keep one more option in reserve.</p></article>
+            <article class="card"><small>03 / SYMBOL</small><h3>Become the shadow</h3><p>Turn fear into a warning for those who prey on the city.</p></article>
+          </div>
+        </div>
       </section>
-
-      <footer>Dark Season · An original animated CI/CD demo · Delivered with Jenkins + Docker</footer>
-    </div>
-  </main>
-
+      <section class="slide" aria-label="The mission">
+        <div class="quote">
+          <div class="eyebrow">Gotham will endure</div>
+          <blockquote>“The night is long.<br>The mission goes on.”</blockquote>
+          <p>End of transmission · Return to patrol</p>
+        </div>
+      </section>
+    </main>
+    <footer class="controls">
+      <div class="nav-side">
+        <button class="button" id="prev" aria-label="Previous page">← <span>Back</span></button>
+        <button class="button" id="next" aria-label="Next page"><span>Next</span> →</button>
+      </div>
+      <div class="progress" id="progress" aria-label="Choose page"></div>
+      <div class="nav-side">
+        <span class="counter" id="counter">01 / 04</span>
+        <span class="hint">← → to navigate</span>
+      </div>
+    </footer>
+  </div>
   <script>
-    const enterButton = document.getElementById("enter");
-    enterButton.addEventListener("click", () => {
-      document.body.classList.add("entered");
-      setTimeout(() => document.getElementById("story").scrollIntoView(), 250);
+    const slides = [...document.querySelectorAll('.slide')];
+    const prev = document.getElementById('prev');
+    const next = document.getElementById('next');
+    const counter = document.getElementById('counter');
+    const progress = document.getElementById('progress');
+    let current = 0;
+    let locked = false;
+
+    slides.forEach((_, i) => {
+      const dot = document.createElement('button');
+      dot.type = 'button'; dot.setAttribute('aria-label', `Go to page ${i + 1}`);
+      dot.addEventListener('click', () => goTo(i));
+      progress.appendChild(dot);
     });
+    const dots = [...progress.children];
 
-    const canvas = document.getElementById("network");
-    const ctx = canvas.getContext("2d");
-    let points = [];
-    let width = 0;
-    let height = 0;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function sync() {
+      counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+      dots.forEach((dot, i) => dot.classList.toggle('active', i === current));
+      prev.disabled = current === 0;
+      next.innerHTML = current === slides.length - 1 ? '<span>Restart</span> ↺' : '<span>Next</span> →';
+    }
 
+    function goTo(target) {
+      if (locked) return;
+      if (target >= slides.length) target = 0;
+      if (target < 0) target = slides.length - 1;
+      if (target === current) return;
+      locked = true;
+      const direction = target > current ? 'left' : 'right';
+      const old = slides[current];
+      old.classList.remove('active');
+      old.classList.add(`exit-${direction}`);
+      const upcoming = slides[target];
+      upcoming.classList.add(`enter-${direction === 'left' ? 'right' : 'left'}`);
+      void upcoming.offsetWidth;
+      upcoming.classList.add('active');
+      requestAnimationFrame(() => upcoming.classList.remove('enter-left', 'enter-right'));
+      window.setTimeout(() => {
+        old.classList.remove('exit-left', 'exit-right');
+        locked = false;
+      }, 720);
+      current = target;
+      sync();
+    }
+
+    next.addEventListener('click', () => goTo(current + 1));
+    prev.addEventListener('click', () => goTo(current - 1));
+    document.querySelector('[data-next]').addEventListener('click', () => goTo(1));
+    document.addEventListener('keydown', e => {
+      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); goTo(current + 1); }
+      if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); goTo(current - 1); }
+    });
+    let touchX = 0;
+    document.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, {passive:true});
+    document.addEventListener('touchend', e => {
+      const delta = e.changedTouches[0].clientX - touchX;
+      if (Math.abs(delta) > 60) goTo(current + (delta < 0 ? 1 : -1));
+    }, {passive:true});
+    sync();
+
+    const canvas = document.getElementById('rain');
+    const ctx = canvas.getContext('2d');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let w, h, drops = [];
     function resize() {
-      const ratio = window.devicePixelRatio || 1;
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = width * ratio;
-      canvas.height = height * ratio;
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const count = Math.min(75, Math.floor(width / 16));
-      points = Array.from({ length: count }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - .5) * .25,
-        vy: (Math.random() - .5) * .25
-      }));
+      const dpr = devicePixelRatio || 1;
+      w = innerWidth; h = innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drops = Array.from({length: Math.min(120, Math.floor(w / 8))}, () => ({x:Math.random()*w,y:Math.random()*h,len:8+Math.random()*18,speed:5+Math.random()*7}));
     }
-
-    function draw() {
-      ctx.clearRect(0, 0, width, height);
-
-      for (const point of points) {
-        if (!reduceMotion) {
-          point.x += point.vx;
-          point.y += point.vy;
-          if (point.x < 0 || point.x > width) point.vx *= -1;
-          if (point.y < 0 || point.y > height) point.vy *= -1;
-        }
-
-        ctx.beginPath();
-        ctx.arc(point.x, point.y, 1.2, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(220,220,225,.58)";
-        ctx.fill();
-
-        for (const other of points) {
-          const dx = point.x - other.x;
-          const dy = point.y - other.y;
-          const distance = Math.sqrt(dx * dx + dy * dy);
-          if (distance < 125) {
-            ctx.beginPath();
-            ctx.moveTo(point.x, point.y);
-            ctx.lineTo(other.x, other.y);
-            ctx.strokeStyle = `rgba(190,195,205,${.18 * (1 - distance / 125)})`;
-            ctx.stroke();
-          }
-        }
+    function drawRain() {
+      ctx.clearRect(0,0,w,h); ctx.strokeStyle='rgba(180,198,209,.42)'; ctx.lineWidth=.7;
+      for (const d of drops) {
+        ctx.beginPath(); ctx.moveTo(d.x,d.y); ctx.lineTo(d.x-2,d.y+d.len); ctx.stroke();
+        if (!reduced) { d.y+=d.speed; d.x-=.7; if(d.y>h){d.y=-d.len;d.x=Math.random()*w;} }
       }
-
-      if (!reduceMotion) requestAnimationFrame(draw);
+      if (!reduced) requestAnimationFrame(drawRain);
     }
-
-    window.addEventListener("resize", () => { resize(); draw(); });
-    resize();
-    draw();
+    addEventListener('resize', () => { resize(); drawRain(); });
+    resize(); drawRain();
   </script>
 </body>
 </html>
