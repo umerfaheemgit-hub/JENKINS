@@ -1,7 +1,229 @@
 <!doctype html>
-<html>
-  <body>
-    <h1>My CI/CD Website</h1>
-    <p>Deployed with Jenkins and Docker.</p>
-  </body>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>Launchflow — Ship with confidence</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #111a2e;
+      --text: #f4f7ff;
+      --muted: #9ba9c4;
+      --green: #7cf7bd;
+      --blue: #8aa8ff;
+      --line: rgba(255,255,255,.11);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 78% 8%, rgba(86,110,255,.19), transparent 32rem),
+        radial-gradient(ellipse at 8% 30%, rgba(56,231,173,.10), transparent 28rem),
+        var(--bg);
+      color: var(--text);
+      font: 16px/1.6 system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1100px, calc(100% - 40px)); margin: auto; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand { font-size: 1.2rem; font-weight: 750; letter-spacing: -.04em; }
+    .brand span { color: var(--green); }
+    nav { display: flex; gap: 28px; color: var(--muted); font-size: .92rem; }
+    nav a:hover { color: var(--text); }
+
+    .button {
+      display: inline-block;
+      padding: 11px 17px;
+      border: 1px solid rgba(124,247,189,.38);
+      border-radius: 10px;
+      background: rgba(124,247,189,.10);
+      color: var(--green);
+      font-weight: 650;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 52px;
+      align-items: center;
+      padding: 92px 0 84px;
+    }
+
+    .eyebrow {
+      color: var(--green);
+      font-size: .78rem;
+      font-weight: 750;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 680px;
+      margin: 16px 0;
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      line-height: .99;
+      letter-spacing: -.075em;
+    }
+
+    h1 em { color: var(--green); font-style: normal; }
+    .intro { max-width: 560px; color: var(--muted); font-size: 1.1rem; }
+    .actions { display: flex; gap: 14px; align-items: center; margin-top: 28px; }
+    .text-link { color: var(--muted); }
+    .text-link:hover { color: var(--text); }
+
+    .terminal {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(17,26,46,.86);
+      box-shadow: 0 24px 80px rgba(0,0,0,.32);
+    }
+
+    .terminal-top {
+      display: flex;
+      gap: 7px;
+      padding: 15px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #52617d; }
+    .terminal-body { padding: 22px; font: .85rem/2 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .dim { color: #71809e; }
+    .ok { color: var(--green); }
+    .blue { color: var(--blue); }
+
+    section { padding: 30px 0 82px; }
+    .section-title { margin: 0 0 8px; font-size: 2rem; letter-spacing: -.05em; }
+    .section-copy { margin: 0 0 28px; color: var(--muted); }
+
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card {
+      padding: 23px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.018));
+    }
+
+    .card .num { color: var(--green); font: .8rem ui-monospace, monospace; }
+    .card h3 { margin: 12px 0 6px; }
+    .card p { margin: 0; color: var(--muted); font-size: .94rem; }
+
+    .banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      padding: 28px;
+      border: 1px solid rgba(138,168,255,.25);
+      border-radius: 16px;
+      background: linear-gradient(110deg, rgba(138,168,255,.11), rgba(124,247,189,.06));
+    }
+
+    .banner p { margin: 4px 0 0; color: var(--muted); }
+    footer { padding: 25px 0 35px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+
+    @media (max-width: 760px) {
+      nav { display: none; }
+      .hero { grid-template-columns: 1fr; gap: 34px; padding: 65px 0; }
+      .grid { grid-template-columns: 1fr; }
+      .banner { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#">launch<span>flow</span></a>
+      <nav>
+        <a href="#pipeline">Pipeline</a>
+        <a href="#tools">Technology</a>
+        <a href="#about">About</a>
+      </nav>
+      <a class="button" href="#pipeline">Explore the flow ↘</a>
+    </header>
+
+    <main>
+      <div class="hero">
+        <div>
+          <div class="eyebrow">A smoother path to production</div>
+          <h1>Build boldly.<br>Ship with <em>confidence.</em></h1>
+          <p class="intro">
+            Every commit moves through a clear path—from source code to quality
+            checks to a live website. Automated, repeatable, ready to go.
+          </p>
+          <div class="actions">
+            <a class="button" href="#pipeline">See how it works</a>
+            <a class="text-link" href="#tools">Meet the toolkit →</a>
+          </div>
+        </div>
+
+        <div class="terminal" aria-label="Pipeline status">
+          <div class="terminal-top"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+          <div class="terminal-body">
+            <div class="dim">launchflow / latest deployment</div>
+            <div><span class="ok">✔</span> Source checked out</div>
+            <div><span class="ok">✔</span> Quality analysis passed</div>
+            <div><span class="ok">✔</span> Container image built</div>
+            <div><span class="ok">✔</span> Website deployed</div>
+            <br>
+            <div class="blue">STATUS <span class="ok">● LIVE</span></div>
+            <div class="dim">Delivered with Jenkins + Docker</div>
+          </div>
+        </div>
+      </div>
+
+      <section id="pipeline">
+        <div class="eyebrow">From commit to customer</div>
+        <h2 class="section-title">One pipeline. Four clear steps.</h2>
+        <p class="section-copy">A small change can travel all the way to a running website.</p>
+        <div class="grid">
+          <article class="card">
+            <div class="num">01 / SOURCE</div>
+            <h3>Commit</h3>
+            <p>Code is stored and versioned in GitHub, ready for the next build.</p>
+          </article>
+          <article class="card">
+            <div class="num">02 / QUALITY</div>
+            <h3>Analyze</h3>
+            <p>SonarQube checks the project and reports its quality gate.</p>
+          </article>
+          <article class="card">
+            <div class="num">03 / DELIVERY</div>
+            <h3>Deploy</h3>
+            <p>Jenkins builds a Docker image and starts the updated website.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="tools">
+        <div class="banner">
+          <div>
+            <div class="eyebrow">The toolkit</div>
+            <h2 class="section-title">Built to move code forward.</h2>
+            <p>GitHub · Jenkins · SonarQube · Docker · AWS</p>
+          </div>
+          <a class="button" href="#about">The result is live ↗</a>
+        </div>
+      </section>
+    </main>
+
+    <footer id="about">
+      Launchflow · A CI/CD learning project · Built and deployed automatically
+    </footer>
+  </div>
+</body>
 </html>
