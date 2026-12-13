@@ -3,227 +3,386 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1020">
-  <title>Launchflow — Ship with confidence</title>
+  <meta name="theme-color" content="#070709">
+  <title>Dark Season — The Last Signal</title>
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #0b1020;
-      --panel: #111a2e;
-      --text: #f4f7ff;
-      --muted: #9ba9c4;
-      --green: #7cf7bd;
-      --blue: #8aa8ff;
-      --line: rgba(255,255,255,.11);
+      --red: #f02b36;
+      --red-dim: #8e101a;
+      --paper: #e7e1dc;
+      --muted: #8c8586;
+      --black: #070709;
     }
 
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      background:
-        radial-gradient(ellipse at 78% 8%, rgba(86,110,255,.19), transparent 32rem),
-        radial-gradient(ellipse at 8% 30%, rgba(56,231,173,.10), transparent 28rem),
-        var(--bg);
-      color: var(--text);
-      font: 16px/1.6 system-ui, -apple-system, Segoe UI, sans-serif;
+      color: var(--paper);
+      background: var(--black);
+      font-family: Georgia, "Times New Roman", serif;
     }
 
-    a { color: inherit; text-decoration: none; }
-    .wrap { width: min(1100px, calc(100% - 40px)); margin: auto; }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 24px 0;
-      border-bottom: 1px solid var(--line);
+    canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      opacity: .48;
+      pointer-events: none;
     }
 
-    .brand { font-size: 1.2rem; font-weight: 750; letter-spacing: -.04em; }
-    .brand span { color: var(--green); }
-    nav { display: flex; gap: 28px; color: var(--muted); font-size: .92rem; }
-    nav a:hover { color: var(--text); }
+    .intro, .site { position: relative; z-index: 1; }
 
-    .button {
-      display: inline-block;
-      padding: 11px 17px;
-      border: 1px solid rgba(124,247,189,.38);
-      border-radius: 10px;
-      background: rgba(124,247,189,.10);
-      color: var(--green);
-      font-weight: 650;
-    }
-
-    .hero {
+    .intro {
+      min-height: 100svh;
       display: grid;
-      grid-template-columns: 1.1fr .9fr;
-      gap: 52px;
-      align-items: center;
-      padding: 92px 0 84px;
+      place-items: center;
+      text-align: center;
+      background:
+        radial-gradient(ellipse at center, rgba(70, 0, 5, .20), transparent 55%),
+        rgba(4, 4, 6, .50);
+      transition: opacity .8s ease, visibility .8s ease;
+    }
+
+    .intro-inner { width: min(850px, 90vw); }
+    .eyebrow, .nav, .caption, .button, .card-label {
+      font-family: "Courier New", monospace;
+      text-transform: uppercase;
+      letter-spacing: .22em;
     }
 
     .eyebrow {
-      color: var(--green);
+      color: #aaa0a0;
       font-size: .78rem;
-      font-weight: 750;
-      letter-spacing: .16em;
-      text-transform: uppercase;
+      margin-bottom: 30px;
+      animation: fade-in 2s ease both;
     }
 
-    h1 {
-      max-width: 680px;
-      margin: 16px 0;
-      font-size: clamp(3rem, 7vw, 5.5rem);
-      line-height: .99;
-      letter-spacing: -.075em;
+    .title {
+      position: relative;
+      display: inline-block;
+      margin: 0;
+      color: #170608;
+      font-size: clamp(4rem, 15vw, 10rem);
+      line-height: .78;
+      letter-spacing: -.08em;
+      -webkit-text-stroke: 1.5px var(--red);
+      text-shadow: 0 0 14px rgba(240, 43, 54, .55),
+                   0 0 45px rgba(240, 43, 54, .24);
+      animation: flicker 5s infinite;
     }
 
-    h1 em { color: var(--green); font-style: normal; }
-    .intro { max-width: 560px; color: var(--muted); font-size: 1.1rem; }
-    .actions { display: flex; gap: 14px; align-items: center; margin-top: 28px; }
-    .text-link { color: var(--muted); }
-    .text-link:hover { color: var(--text); }
-
-    .terminal {
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: rgba(17,26,46,.86);
-      box-shadow: 0 24px 80px rgba(0,0,0,.32);
+    .title span { display: block; }
+    .neon-line {
+      height: 3px;
+      margin: 28px auto;
+      max-width: 740px;
+      background: var(--red);
+      box-shadow: 0 0 10px var(--red), 0 0 28px rgba(240,43,54,.7);
     }
 
-    .terminal-top {
-      display: flex;
-      gap: 7px;
-      padding: 15px;
-      border-bottom: 1px solid var(--line);
+    .caption { color: #756c6c; font-size: .72rem; letter-spacing: .5em; }
+    .button {
+      display: inline-block;
+      margin-top: 34px;
+      padding: 17px 30px;
+      border: 1px solid var(--red);
+      color: var(--red);
+      background: rgba(10, 0, 2, .72);
+      font-size: .8rem;
+      text-decoration: none;
+      box-shadow: 0 0 18px rgba(240,43,54,.25), inset 0 0 14px rgba(240,43,54,.08);
+      transition: .25s ease;
     }
 
-    .dot { width: 9px; height: 9px; border-radius: 50%; background: #52617d; }
-    .terminal-body { padding: 22px; font: .85rem/2 ui-monospace, SFMono-Regular, Consolas, monospace; }
-    .dim { color: #71809e; }
-    .ok { color: var(--green); }
-    .blue { color: var(--blue); }
-
-    section { padding: 30px 0 82px; }
-    .section-title { margin: 0 0 8px; font-size: 2rem; letter-spacing: -.05em; }
-    .section-copy { margin: 0 0 28px; color: var(--muted); }
-
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .card {
-      padding: 23px;
-      border: 1px solid var(--line);
-      border-radius: 15px;
-      background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.018));
+    .button:hover {
+      color: white;
+      background: var(--red-dim);
+      box-shadow: 0 0 30px rgba(240,43,54,.65);
+      transform: translateY(-2px);
     }
 
-    .card .num { color: var(--green); font: .8rem ui-monospace, monospace; }
-    .card h3 { margin: 12px 0 6px; }
-    .card p { margin: 0; color: var(--muted); font-size: .94rem; }
+    .site {
+      min-height: 100vh;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 1s ease;
+    }
 
-    .banner {
+    body.entered .intro { opacity: 0; visibility: hidden; }
+    body.entered .site { opacity: 1; visibility: visible; }
+
+    .wrap { width: min(1120px, 88vw); margin: auto; }
+    header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 24px;
-      padding: 28px;
-      border: 1px solid rgba(138,168,255,.25);
-      border-radius: 16px;
-      background: linear-gradient(110deg, rgba(138,168,255,.11), rgba(124,247,189,.06));
+      min-height: 76px;
+      border-bottom: 1px solid rgba(255,255,255,.09);
     }
 
-    .banner p { margin: 4px 0 0; color: var(--muted); }
-    footer { padding: 25px 0 35px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+    .mark { color: var(--red); font-size: 1.2rem; text-decoration: none; }
+    .nav { display: flex; gap: 28px; font-size: .68rem; }
+    .nav a { color: #a69c9d; text-decoration: none; }
+    .nav a:hover { color: var(--red); }
 
-    @media (max-width: 760px) {
-      nav { display: none; }
-      .hero { grid-template-columns: 1fr; gap: 34px; padding: 65px 0; }
-      .grid { grid-template-columns: 1fr; }
-      .banner { align-items: flex-start; flex-direction: column; }
+    .hero {
+      min-height: 72vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 70px 0;
+    }
+
+    .hero h2 {
+      max-width: 850px;
+      margin: 14px 0;
+      color: var(--red);
+      font-size: clamp(3.2rem, 9vw, 7rem);
+      line-height: .92;
+      letter-spacing: -.055em;
+      text-shadow: 0 0 25px rgba(240,43,54,.22);
+    }
+
+    .hero p {
+      max-width: 570px;
+      color: #b2a9a9;
+      font-size: 1.1rem;
+      line-height: 1.8;
+    }
+
+    section { padding: 60px 0 90px; }
+    .section-kicker {
+      color: var(--red);
+      font: .72rem "Courier New", monospace;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+    }
+
+    h3 { margin: 12px 0 28px; font-size: clamp(2rem, 5vw, 3.5rem); }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card {
+      min-height: 220px;
+      padding: 25px;
+      border: 1px solid rgba(240,43,54,.25);
+      background: linear-gradient(145deg, rgba(25,13,16,.92), rgba(8,8,10,.88));
+      transition: transform .25s, border-color .25s, box-shadow .25s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: var(--red);
+      box-shadow: 0 12px 40px rgba(240,43,54,.12);
+    }
+
+    .card-label { color: var(--red); font-size: .68rem; }
+    .card h4 { margin: 22px 0 8px; font-size: 1.45rem; }
+    .card p { color: var(--muted); line-height: 1.7; }
+
+    .signal {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 34px;
+      color: #aaa;
+      font: .72rem "Courier New", monospace;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    .pulse {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 14px var(--red);
+      animation: pulse 1.5s infinite;
+    }
+
+    footer {
+      padding: 25px 0 36px;
+      border-top: 1px solid rgba(255,255,255,.09);
+      color: #756e6e;
+      font: .68rem "Courier New", monospace;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    @keyframes pulse {
+      50% { opacity: .35; box-shadow: 0 0 3px var(--red); }
+    }
+
+    @keyframes flicker {
+      0%, 18%, 22%, 60%, 64%, 100% { opacity: 1; }
+      20%, 62% { opacity: .72; }
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 700px) {
+      .nav { gap: 12px; font-size: .55rem; letter-spacing: .1em; }
+      .cards { grid-template-columns: 1fr; }
+      .hero { min-height: 64vh; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <a class="brand" href="#">launch<span>flow</span></a>
-      <nav>
-        <a href="#pipeline">Pipeline</a>
-        <a href="#tools">Technology</a>
-        <a href="#about">About</a>
-      </nav>
-      <a class="button" href="#pipeline">Explore the flow ↘</a>
-    </header>
+  <canvas id="network" aria-hidden="true"></canvas>
 
-    <main>
-      <div class="hero">
-        <div>
-          <div class="eyebrow">A smoother path to production</div>
-          <h1>Build boldly.<br>Ship with <em>confidence.</em></h1>
-          <p class="intro">
-            Every commit moves through a clear path—from source code to quality
-            checks to a live website. Automated, repeatable, ready to go.
-          </p>
-          <div class="actions">
-            <a class="button" href="#pipeline">See how it works</a>
-            <a class="text-link" href="#tools">Meet the toolkit →</a>
-          </div>
-        </div>
+  <section class="intro" id="intro">
+    <div class="intro-inner">
+      <div class="eyebrow">The beginning of the end</div>
+      <div class="neon-line"></div>
+      <h1 class="title"><span>DARK</span><span>SEASON</span></h1>
+      <div class="neon-line"></div>
+      <p class="caption">One last transmission · A story in the static</p>
+      <button class="button" id="enter">Enter the season</button>
+    </div>
+  </section>
 
-        <div class="terminal" aria-label="Pipeline status">
-          <div class="terminal-top"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
-          <div class="terminal-body">
-            <div class="dim">launchflow / latest deployment</div>
-            <div><span class="ok">✔</span> Source checked out</div>
-            <div><span class="ok">✔</span> Quality analysis passed</div>
-            <div><span class="ok">✔</span> Container image built</div>
-            <div><span class="ok">✔</span> Website deployed</div>
-            <br>
-            <div class="blue">STATUS <span class="ok">● LIVE</span></div>
-            <div class="dim">Delivered with Jenkins + Docker</div>
-          </div>
-        </div>
+  <main class="site" id="story">
+    <div class="wrap">
+      <header>
+        <a class="mark" href="#top" aria-label="Dark Season home">D/S</a>
+        <nav class="nav">
+          <a href="#survivors">Survivors</a>
+          <a href="#signal">The signal</a>
+          <a href="#end">The final hour</a>
+        </nav>
+      </header>
+
+      <div class="hero" id="top">
+        <div class="section-kicker">Transmission 001 · Hawkins, 02:17 AM</div>
+        <h2>The night<br>is listening.</h2>
+        <p>
+          The power is gone. The radios are alive. Somewhere beneath the silence,
+          a signal is calling the last people still willing to answer.
+        </p>
+        <div class="signal"><span class="pulse"></span> Signal detected · source unknown</div>
       </div>
 
-      <section id="pipeline">
-        <div class="eyebrow">From commit to customer</div>
-        <h2 class="section-title">One pipeline. Four clear steps.</h2>
-        <p class="section-copy">A small change can travel all the way to a running website.</p>
-        <div class="grid">
+      <section id="survivors">
+        <div class="section-kicker">Those who remain</div>
+        <h3>The final stand</h3>
+        <div class="cards">
           <article class="card">
-            <div class="num">01 / SOURCE</div>
-            <h3>Commit</h3>
-            <p>Code is stored and versioned in GitHub, ready for the next build.</p>
+            <div class="card-label">01 · The signal keeper</div>
+            <h4>Mara Voss</h4>
+            <p>She can hear the broadcast beneath the static. It knows her name.</p>
           </article>
           <article class="card">
-            <div class="num">02 / QUALITY</div>
-            <h3>Analyze</h3>
-            <p>SonarQube checks the project and reports its quality gate.</p>
+            <div class="card-label">02 · The last transmitter</div>
+            <h4>Elias Rook</h4>
+            <p>One tower. One chance to send a warning before the lights go out.</p>
           </article>
           <article class="card">
-            <div class="num">03 / DELIVERY</div>
-            <h3>Deploy</h3>
-            <p>Jenkins builds a Docker image and starts the updated website.</p>
+            <div class="card-label">03 · The cartographer</div>
+            <h4>June Calder</h4>
+            <p>Every road loops back to the town. She is searching for the one that doesn’t.</p>
           </article>
         </div>
       </section>
 
-      <section id="tools">
-        <div class="banner">
-          <div>
-            <div class="eyebrow">The toolkit</div>
-            <h2 class="section-title">Built to move code forward.</h2>
-            <p>GitHub · Jenkins · SonarQube · Docker · AWS</p>
-          </div>
-          <a class="button" href="#about">The result is live ↗</a>
-        </div>
+      <section id="signal">
+        <div class="section-kicker">The other side</div>
+        <h3>Nothing stays buried.</h3>
+        <p class="hero p">
+          The transmission repeats every thirteen minutes. Each time it returns,
+          something in the dark gets closer. Keep the signal alive. Find the source.
+          Get everyone home.
+        </p>
       </section>
-    </main>
 
-    <footer id="about">
-      Launchflow · A CI/CD learning project · Built and deployed automatically
-    </footer>
-  </div>
+      <section id="end">
+        <div class="section-kicker">Final transmission</div>
+        <h3>If you hear it,<br>don’t answer alone.</h3>
+        <a class="button" href="#top">Return to the signal ↑</a>
+      </section>
+
+      <footer>Dark Season · An original animated CI/CD demo · Delivered with Jenkins + Docker</footer>
+    </div>
+  </main>
+
+  <script>
+    const enterButton = document.getElementById("enter");
+    enterButton.addEventListener("click", () => {
+      document.body.classList.add("entered");
+      setTimeout(() => document.getElementById("story").scrollIntoView(), 250);
+    });
+
+    const canvas = document.getElementById("network");
+    const ctx = canvas.getContext("2d");
+    let points = [];
+    let width = 0;
+    let height = 0;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function resize() {
+      const ratio = window.devicePixelRatio || 1;
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const count = Math.min(75, Math.floor(width / 16));
+      points = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - .5) * .25,
+        vy: (Math.random() - .5) * .25
+      }));
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, width, height);
+
+      for (const point of points) {
+        if (!reduceMotion) {
+          point.x += point.vx;
+          point.y += point.vy;
+          if (point.x < 0 || point.x > width) point.vx *= -1;
+          if (point.y < 0 || point.y > height) point.vy *= -1;
+        }
+
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, 1.2, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(220,220,225,.58)";
+        ctx.fill();
+
+        for (const other of points) {
+          const dx = point.x - other.x;
+          const dy = point.y - other.y;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+          if (distance < 125) {
+            ctx.beginPath();
+            ctx.moveTo(point.x, point.y);
+            ctx.lineTo(other.x, other.y);
+            ctx.strokeStyle = `rgba(190,195,205,${.18 * (1 - distance / 125)})`;
+            ctx.stroke();
+          }
+        }
+      }
+
+      if (!reduceMotion) requestAnimationFrame(draw);
+    }
+
+    window.addEventListener("resize", () => { resize(); draw(); });
+    resize();
+    draw();
+  </script>
 </body>
 </html>
